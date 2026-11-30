@@ -47,6 +47,14 @@ public class AppDBContext : IdentityDbContext
         modelBuilder.Entity<Trainer>()
             .HasIndex(trainer => trainer.Email)
             .IsUnique();
+
+        modelBuilder.Entity<Member>()
+    .Property(member => member.FreezesUsed)
+    .HasDefaultValue(0);
+
+        modelBuilder.Entity<Member>()
+            .Property(member => member.GuestPassesUsed)
+            .HasDefaultValue(0);
     }
 
 
