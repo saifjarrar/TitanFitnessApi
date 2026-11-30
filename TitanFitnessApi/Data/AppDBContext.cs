@@ -13,6 +13,12 @@ public class AppDBContext : IdentityDbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+      modelBuilder.Entity<Subscription>()
+    .HasOne(subscription => subscription.Member)
+    .WithMany(member => member.Subscriptions)
+    .HasForeignKey(subscription => subscription.MemberId)
+    .OnDelete(DeleteBehavior.Restrict);
     }
 
 
