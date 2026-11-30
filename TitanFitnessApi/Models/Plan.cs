@@ -28,4 +28,5 @@ public class Plan
     [Required]
     [MaxLength(100)]
     public string AccessScope { get; set; } = string.Empty;
+    public ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
 }
