@@ -35,4 +35,5 @@ public class Member
     public int FreezesUsed { get; set; }
 
     public int GuestPassesUsed { get; set; }
+    public ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
 }
