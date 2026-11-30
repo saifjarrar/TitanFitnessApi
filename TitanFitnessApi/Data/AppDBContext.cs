@@ -1,16 +1,26 @@
-﻿
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using TitanFitnessApi.Models;
 
-namespace TitanFitnessApi.Data
+namespace TitanFitnessApi.Data;
+
+public class AppDBContext : IdentityDbContext
 {
-    public class AppDBContext : IdentityDbContext
+    public AppDBContext(DbContextOptions<AppDBContext> options)
+        : base(options)
     {
-        public AppDBContext(DbContextOptions<AppDBContext> options)
-            : base(options)
-        {
-        }
-
-        // Add your DbSets here
     }
+   
+
+    public DbSet<Member> Members { get; set; } = null!;
+
+    public DbSet<Plan> Plans { get; set; } = null!;
+
+    public DbSet<Subscription> Subscriptions { get; set; } = null!;
+
+    public DbSet<Trainer> Trainers { get; set; } = null!;
+
+    public DbSet<FitnessClass> FitnessClasses { get; set; } = null!;
+
+    public DbSet<CheckIn> CheckIns { get; set; } = null!;
 }
