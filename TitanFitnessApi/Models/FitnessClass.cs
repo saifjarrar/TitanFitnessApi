@@ -35,7 +35,7 @@ public class FitnessClass
 
     [Required]
     [MaxLength(20)]
-    public string Status { get; set; } = string.Empty;
+    public FitnessClassStatus Status { get; set; }
 
     [MaxLength(1000)]
     public string Description { get; set; } = string.Empty;
