@@ -223,7 +223,7 @@ namespace TitanFitnessApi.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("TitanFitnessApi.Models.CheckIn", b =>
+            modelBuilder.Entity("TitanFitnessApi.Models.CheckIns.CheckIn", b =>
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(20)
@@ -257,7 +257,7 @@ namespace TitanFitnessApi.Migrations
                     b.ToTable("CheckIns");
                 });
 
-            modelBuilder.Entity("TitanFitnessApi.Models.FitnessClass", b =>
+            modelBuilder.Entity("TitanFitnessApi.Models.Classes.FitnessClass", b =>
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(20)
@@ -316,7 +316,7 @@ namespace TitanFitnessApi.Migrations
                     b.ToTable("FitnessClasses");
                 });
 
-            modelBuilder.Entity("TitanFitnessApi.Models.Member", b =>
+            modelBuilder.Entity("TitanFitnessApi.Models.Members.Member", b =>
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(20)
@@ -371,7 +371,7 @@ namespace TitanFitnessApi.Migrations
                     b.ToTable("Members");
                 });
 
-            modelBuilder.Entity("TitanFitnessApi.Models.Plan", b =>
+            modelBuilder.Entity("TitanFitnessApi.Models.Memberships.Plan", b =>
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(20)
@@ -411,7 +411,7 @@ namespace TitanFitnessApi.Migrations
                     b.ToTable("Plans");
                 });
 
-            modelBuilder.Entity("TitanFitnessApi.Models.Subscription", b =>
+            modelBuilder.Entity("TitanFitnessApi.Models.Memberships.Subscription", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -445,7 +445,7 @@ namespace TitanFitnessApi.Migrations
                     b.ToTable("Subscriptions");
                 });
 
-            modelBuilder.Entity("TitanFitnessApi.Models.Trainer", b =>
+            modelBuilder.Entity("TitanFitnessApi.Models.Trainers.Trainer", b =>
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(20)
@@ -538,9 +538,9 @@ namespace TitanFitnessApi.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("TitanFitnessApi.Models.CheckIn", b =>
+            modelBuilder.Entity("TitanFitnessApi.Models.CheckIns.CheckIn", b =>
                 {
-                    b.HasOne("TitanFitnessApi.Models.Member", "Member")
+                    b.HasOne("TitanFitnessApi.Models.Members.Member", "Member")
                         .WithMany("CheckIns")
                         .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -549,15 +549,15 @@ namespace TitanFitnessApi.Migrations
                     b.Navigation("Member");
                 });
 
-            modelBuilder.Entity("TitanFitnessApi.Models.Subscription", b =>
+            modelBuilder.Entity("TitanFitnessApi.Models.Memberships.Subscription", b =>
                 {
-                    b.HasOne("TitanFitnessApi.Models.Member", "Member")
+                    b.HasOne("TitanFitnessApi.Models.Members.Member", "Member")
                         .WithMany("Subscriptions")
                         .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("TitanFitnessApi.Models.Plan", "Plan")
+                    b.HasOne("TitanFitnessApi.Models.Memberships.Plan", "Plan")
                         .WithMany("Subscriptions")
                         .HasForeignKey("PlanId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -568,14 +568,14 @@ namespace TitanFitnessApi.Migrations
                     b.Navigation("Plan");
                 });
 
-            modelBuilder.Entity("TitanFitnessApi.Models.Member", b =>
+            modelBuilder.Entity("TitanFitnessApi.Models.Members.Member", b =>
                 {
                     b.Navigation("CheckIns");
 
                     b.Navigation("Subscriptions");
                 });
 
-            modelBuilder.Entity("TitanFitnessApi.Models.Plan", b =>
+            modelBuilder.Entity("TitanFitnessApi.Models.Memberships.Plan", b =>
                 {
                     b.Navigation("Subscriptions");
                 });

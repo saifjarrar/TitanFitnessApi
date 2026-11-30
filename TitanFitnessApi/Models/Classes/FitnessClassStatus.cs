@@ -1,5 +1,4 @@
-﻿
-namespace TitanFitnessApi.Models;
+namespace TitanFitnessApi.Models.Classes;
 
 public enum FitnessClassStatus
 {

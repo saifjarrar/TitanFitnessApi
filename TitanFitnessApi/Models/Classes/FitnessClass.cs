@@ -1,7 +1,6 @@
-﻿
 using System.ComponentModel.DataAnnotations;
 
-namespace TitanFitnessApi.Models;
+namespace TitanFitnessApi.Models.Classes;
 
 public class FitnessClass
 {

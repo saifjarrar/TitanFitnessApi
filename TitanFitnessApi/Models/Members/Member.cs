@@ -1,7 +1,8 @@
-﻿
 using System.ComponentModel.DataAnnotations;
+using TitanFitnessApi.Models.CheckIns;
+using TitanFitnessApi.Models.Memberships;
 
-namespace TitanFitnessApi.Models;
+namespace TitanFitnessApi.Models.Members;
 
 public class Member
 {
@@ -35,6 +36,7 @@ public class Member
     public int FreezesUsed { get; set; }
 
     public int GuestPassesUsed { get; set; }
+
     public ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
 
     public ICollection<CheckIn> CheckIns { get; set; } = new List<CheckIn>();

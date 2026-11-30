@@ -1,7 +1,7 @@
-﻿
 using System.ComponentModel.DataAnnotations;
+using TitanFitnessApi.Models.Members;
 
-namespace TitanFitnessApi.Models;
+namespace TitanFitnessApi.Models.CheckIns;
 
 public class CheckIn
 {
