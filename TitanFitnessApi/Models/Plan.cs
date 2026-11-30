@@ -15,17 +15,17 @@ public class Plan
 
     public decimal Price { get; set; }
 
-    public int DurationInMonths { get; set; }
+    public int DurationMonths { get; set; }
 
     public bool IsPublished { get; set; }
 
-    public int MaximumFreezeDays { get; set; }
+    public int MaxFreezeDays { get; set; }
 
-    public int MaximumFreezes { get; set; }
+    public int MaxFreezes { get; set; }
 
-    public int GuestPassLimit { get; set; }
+    public int GuestPassQuota { get; set; }
 
     [Required]
     [MaxLength(100)]
-    public string AccessLevel { get; set; } = string.Empty;
+    public string AccessScope { get; set; } = string.Empty;
 }
