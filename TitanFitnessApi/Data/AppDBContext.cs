@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using TitanFitnessApi.Models;
 
@@ -10,58 +11,6 @@ public class AppDBContext : IdentityDbContext
         : base(options)
     {
     }
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
-
-        modelBuilder.Entity<Subscription>()
-    .HasOne(subscription => subscription.Member)
-    .WithMany(member => member.Subscriptions)
-    .HasForeignKey(subscription => subscription.MemberId)
-    .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<Subscription>()
-    .HasOne(subscription => subscription.Plan)
-    .WithMany(plan => plan.Subscriptions)
-    .HasForeignKey(subscription => subscription.PlanId)
-    .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<CheckIn>()
-    .HasOne(checkIn => checkIn.Member)
-    .WithMany(member => member.CheckIns)
-    .HasForeignKey(checkIn => checkIn.MemberId)
-    .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<Plan>()
-    .Property(plan => plan.Price)
-    .HasPrecision(18, 2);
-
-        modelBuilder.Entity<Subscription>()
-            .Property(subscription => subscription.Price)
-            .HasPrecision(18, 2);
-
-        modelBuilder.Entity<Member>()
-    .HasIndex(member => member.Email)
-    .IsUnique();
-
-        modelBuilder.Entity<Trainer>()
-            .HasIndex(trainer => trainer.Email)
-            .IsUnique();
-
-        modelBuilder.Entity<Member>()
-    .Property(member => member.FreezesUsed)
-    .HasDefaultValue(0);
-
-        modelBuilder.Entity<Member>()
-            .Property(member => member.GuestPassesUsed)
-            .HasDefaultValue(0);
-
-        modelBuilder.Entity<FitnessClass>()
-    .Property(fitnessClass => fitnessClass.Status)
-    .HasConversion<string>()
-    .HasMaxLength(20);
-    }
-
 
     public DbSet<Member> Members { get; set; } = null!;
 
@@ -74,4 +23,56 @@ public class AppDBContext : IdentityDbContext
     public DbSet<FitnessClass> FitnessClasses { get; set; } = null!;
 
     public DbSet<CheckIn> CheckIns { get; set; } = null!;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Subscription>()
+            .HasOne(subscription => subscription.Member)
+            .WithMany(member => member.Subscriptions)
+            .HasForeignKey(subscription => subscription.MemberId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Subscription>()
+            .HasOne(subscription => subscription.Plan)
+            .WithMany(plan => plan.Subscriptions)
+            .HasForeignKey(subscription => subscription.PlanId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<CheckIn>()
+            .HasOne(checkIn => checkIn.Member)
+            .WithMany(member => member.CheckIns)
+            .HasForeignKey(checkIn => checkIn.MemberId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Plan>()
+            .Property(plan => plan.Price)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<Subscription>()
+            .Property(subscription => subscription.Price)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<Member>()
+            .HasIndex(member => member.Email)
+            .IsUnique();
+
+        modelBuilder.Entity<Trainer>()
+            .HasIndex(trainer => trainer.Email)
+            .IsUnique();
+
+        modelBuilder.Entity<Member>()
+            .Property(member => member.FreezesUsed)
+            .HasDefaultValue(0);
+
+        modelBuilder.Entity<Member>()
+            .Property(member => member.GuestPassesUsed)
+            .HasDefaultValue(0);
+
+        modelBuilder.Entity<FitnessClass>()
+            .Property(fitnessClass => fitnessClass.Status)
+            .HasConversion<string>()
+            .HasMaxLength(20);
+    }
 }
