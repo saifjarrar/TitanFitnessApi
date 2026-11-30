@@ -1,7 +1,10 @@
-﻿
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using TitanFitnessApi.Models;
+using TitanFitnessApi.Models.CheckIns;
+using TitanFitnessApi.Models.Classes;
+using TitanFitnessApi.Models.Members;
+using TitanFitnessApi.Models.Memberships;
+using TitanFitnessApi.Models.Trainers;
 
 namespace TitanFitnessApi.Data;
 
