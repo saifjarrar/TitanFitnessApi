@@ -14,10 +14,16 @@ public class AppDBContext : IdentityDbContext
     {
         base.OnModelCreating(modelBuilder);
 
-      modelBuilder.Entity<Subscription>()
+        modelBuilder.Entity<Subscription>()
     .HasOne(subscription => subscription.Member)
     .WithMany(member => member.Subscriptions)
     .HasForeignKey(subscription => subscription.MemberId)
+    .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Subscription>()
+    .HasOne(subscription => subscription.Plan)
+    .WithMany(plan => plan.Subscriptions)
+    .HasForeignKey(subscription => subscription.PlanId)
     .OnDelete(DeleteBehavior.Restrict);
     }
 
