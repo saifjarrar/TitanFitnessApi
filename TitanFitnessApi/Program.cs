@@ -1,6 +1,13 @@
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using TitanFitnessApi.Data;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDbContext<AppDBContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")
+    )
+);
 
 // Add services to the container.
 
