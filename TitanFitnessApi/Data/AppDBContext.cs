@@ -55,6 +55,11 @@ public class AppDBContext : IdentityDbContext
         modelBuilder.Entity<Member>()
             .Property(member => member.GuestPassesUsed)
             .HasDefaultValue(0);
+
+        modelBuilder.Entity<FitnessClass>()
+    .Property(fitnessClass => fitnessClass.Status)
+    .HasConversion<string>()
+    .HasMaxLength(20);
     }
 
 
