@@ -36,4 +36,6 @@ public class Member
 
     public int GuestPassesUsed { get; set; }
     public ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
+
+    public ICollection<CheckIn> CheckIns { get; set; } = new List<CheckIn>();
 }
