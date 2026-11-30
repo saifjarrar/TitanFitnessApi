@@ -39,6 +39,14 @@ public class AppDBContext : IdentityDbContext
         modelBuilder.Entity<Subscription>()
             .Property(subscription => subscription.Price)
             .HasPrecision(18, 2);
+
+        modelBuilder.Entity<Member>()
+    .HasIndex(member => member.Email)
+    .IsUnique();
+
+        modelBuilder.Entity<Trainer>()
+            .HasIndex(trainer => trainer.Email)
+            .IsUnique();
     }
 
 
