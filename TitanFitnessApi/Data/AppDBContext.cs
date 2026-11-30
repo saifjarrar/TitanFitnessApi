@@ -25,6 +25,12 @@ public class AppDBContext : IdentityDbContext
     .WithMany(plan => plan.Subscriptions)
     .HasForeignKey(subscription => subscription.PlanId)
     .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<CheckIn>()
+    .HasOne(checkIn => checkIn.Member)
+    .WithMany(member => member.CheckIns)
+    .HasForeignKey(checkIn => checkIn.MemberId)
+    .OnDelete(DeleteBehavior.Restrict);
     }
 
 
