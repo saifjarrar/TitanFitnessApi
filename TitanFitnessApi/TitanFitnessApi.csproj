@@ -30,6 +30,7 @@
 
 	<ItemGroup>
 	  <Folder Include="Controllers\" />
+	  <None Include=".agent\**\*" />
 	</ItemGroup>
 
 </Project>
