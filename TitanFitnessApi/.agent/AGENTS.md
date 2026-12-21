@@ -1,12 +1,13 @@
 # Titan Fitness API agent guide
 
-These instructions apply to the ASP.NET Core project containing `TitanFitnessApi.csproj`.
+These instructions apply to the whole `TitanFitnessApi.slnx` solution.
 The Angular staff portal lives in a separate repository. Use its routes, models and services to confirm which screen consumes a change. Keep edits in the requested project.
 
 ## Working on the API
 
 - Read the [code review skill](skills/code-review/SKILL.md) before implementing, refactoring or reviewing backend code. Apply it during the work and review the final diff.
-- Trace the affected request from its caller to the HTTP response and any database changes. Check `Program.cs`, `Data/AppDBContext.cs` and the relevant domain under `Models/` as needed.
+- Trace requests through the web host, `TitanFitnessApi.Services`, `TitanFitnessApi.Repos/Data/AppDBContext.cs` and the relevant models in `TitanFitnessApi.Entities`.
+- From the solution root run `dotnet test TitanFitnessApi.slnx`. For EF commands specify `--project TitanFitnessApi.Repos --startup-project TitanFitnessApi`.
 - Report what was verified and any remaining uncertainty. A successful build alone cannot confirm that a database migration was applied.
 
 ## Commits and GitHub
