@@ -8,7 +8,6 @@
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
-		<PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.0" />
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
 
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
@@ -16,7 +15,6 @@
 			<PrivateAssets>all</PrivateAssets>
 		</PackageReference>
 
-		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.0" />
 
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.0">
 			<PrivateAssets>all</PrivateAssets>
@@ -29,8 +27,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="Controllers\" />
-	  <None Include=".agent\**\*" />
+		<ProjectReference Include="..\TitanFitnessApi.Entities\TitanFitnessApi.Entities.csproj" />
+		<ProjectReference Include="..\TitanFitnessApi.Repos\TitanFitnessApi.Repos.csproj" />
+		<ProjectReference Include="..\TitanFitnessApi.Services\TitanFitnessApi.Services.csproj" />
+		<Folder Include="Controllers\" />
+		<None Include=".agent\**\*" />
 	</ItemGroup>
 
 </Project>
