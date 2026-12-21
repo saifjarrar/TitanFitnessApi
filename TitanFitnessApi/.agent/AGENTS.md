@@ -1,0 +1,16 @@
+# Titan Fitness API agent guide
+
+These instructions apply to the ASP.NET Core project containing `TitanFitnessApi.csproj`.
+The Angular staff portal lives in a separate repository. Use its routes, models and services to confirm which screen consumes a change. Keep edits in the requested project.
+
+## Working on the API
+
+- Read the [code review skill](skills/code-review/SKILL.md) before implementing, refactoring or reviewing backend code. Apply it during the work and review the final diff.
+- Trace the affected request from its caller to the HTTP response and any database changes. Check `Program.cs`, `Data/AppDBContext.cs` and the relevant domain under `Models/` as needed.
+- Report what was verified and any remaining uncertainty. A successful build alone cannot confirm that a database migration was applied.
+
+## Commits and GitHub
+
+- Follow the [GitHub push skill](skills/github-push/SKILL.md) and [page boundaries](rules/page-scopes.md) whenever preparing, creating or publishing commits.
+- For each delivery, make exactly one clear commit per changed page. Never include changes for two pages in the same commit, even when they share a C# file.
+- A request to edit or review code leaves Git history and the remote untouched unless the user also requests a commit or push.
