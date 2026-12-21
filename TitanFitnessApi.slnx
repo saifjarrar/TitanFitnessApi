@@ -1,3 +1,7 @@
 <Solution>
+  <Project Path="TitanFitnessApi.Entities/TitanFitnessApi.Entities.csproj" />
+  <Project Path="TitanFitnessApi.Repos/TitanFitnessApi.Repos.csproj" />
+  <Project Path="TitanFitnessApi.Services/TitanFitnessApi.Services.csproj" />
+  <Project Path="TitanFitnessApi.Tests/TitanFitnessApi.Tests.csproj" />
   <Project Path="TitanFitnessApi/TitanFitnessApi.csproj" />
 </Solution>
