@@ -1,0 +1,4 @@
+interface:
+  display_name: "Titan Fitness API Code Review"
+  short_description: "Review C# code and API behavior for Titan Fitness"
+  default_prompt: "Use $code-review to review the Titan Fitness API changes and report concrete issues in order of severity."
