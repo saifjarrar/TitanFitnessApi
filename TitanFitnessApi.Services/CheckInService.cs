@@ -9,9 +9,15 @@ namespace TitanFitnessApi.Services;
 
 public sealed class CheckInService(AppDBContext db, TimeProvider clock)
 {
-    public Task<List<Visit>> ListAsync(CancellationToken token) =>
-        db.CheckIns.AsNoTracking().OrderByDescending(v => v.Date).ThenByDescending(v => v.Time)
+    public async Task<List<Visit>> ListAsync(string? memberId, int page, int pageSize, CancellationToken token)
+    {
+        var visits = db.CheckIns.AsNoTracking();
+        if (!string.IsNullOrEmpty(memberId))
+            visits = visits.Where(v => v.MemberId == memberId);
+        return await visits.OrderByDescending(v => v.Date).ThenByDescending(v => v.Time)
+            .ThenByDescending(v => v.Id).Skip((page - 1) * pageSize).Take(pageSize)
             .Select(v => ToVisit(v, v.Member.Name)).ToListAsync(token);
+    }
 
     public async Task<Visit> CreateAsync(VisitInput input, CancellationToken token)
     {
