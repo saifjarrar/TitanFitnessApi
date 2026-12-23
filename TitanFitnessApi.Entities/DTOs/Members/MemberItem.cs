@@ -4,4 +4,4 @@ public sealed record MemberItem(string Id, string Name, string Email, string Pho
     string Address, string Branch, string Status, DateOnly JoinedDate,
     string? PlanId, string PlanName, decimal PlanPrice, DateOnly? PlanEndDate,
     int MaxFreezes, int MaxFreezeDays, int FreezesUsed, int GuestPassQuota, int GuestPassesUsed,
-    FreezeInput? Freeze);
+    FreezeInput? Freeze, DateOnly? LastVisitDate = null, TimeOnly? LastVisitTime = null);
