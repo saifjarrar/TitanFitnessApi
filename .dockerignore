@@ -1,0 +1,17 @@
+**
+!TitanFitnessApi/
+!TitanFitnessApi.Entities/
+!TitanFitnessApi.Repos/
+!TitanFitnessApi.Services/
+!TitanFitnessApi*/**/*.cs
+!TitanFitnessApi*/**/*.csproj
+!TitanFitnessApi/appsettings.json
+!TitanFitnessApi/appsettings.Production.json
+**/bin/
+**/obj/
+**/.env*
+**/secrets.json
+TitanFitnessApi.Tests/
+**/.agent/
+**/Properties/
+**/appsettings.Development.json
