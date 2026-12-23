@@ -1,3 +1,4 @@
+using TitanFitnessApi.Entities.Common;
 using Microsoft.AspNetCore.Mvc;
 using TitanFitnessApi.Services;
 using TitanFitnessApi.Entities.DTOs.Members;
@@ -8,7 +9,8 @@ namespace TitanFitnessApi.Controllers;
 public sealed class MembersController(MemberDirectory service) : ControllerBase
 {
     [HttpGet]
-    public Task<List<MemberItem>> List(CancellationToken token) => service.ListAsync(token);
+    public Task<PagedResult<MemberItem>> List([FromQuery] DirectoryQuery query, CancellationToken token) =>
+        service.ListAsync(query, token);
 
     [HttpPost]
     public async Task<IActionResult> Register(Registration input, CancellationToken token)
