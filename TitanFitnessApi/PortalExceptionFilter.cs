@@ -15,6 +15,8 @@ public sealed class PortalExceptionFilter : IExceptionFilter
             Access.MailUnavailableException => (503, "Verification email is unavailable. Check the mail configuration."),
             PortalException domain => (domain.Missing ? 404 : 409, domain.Message),
             DbUpdateConcurrencyException => (409, "This record changed. Refresh and try again."),
+            DbUpdateException { InnerException: Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation } }
+                => (409, "This record already exists. Refresh and check the details."),
             DbUpdateException { InnerException: SqlException { Number: 2601 or 2627 } }
                 => (409, "This record already exists. Refresh and check the details."),
             _ => (0, "")
