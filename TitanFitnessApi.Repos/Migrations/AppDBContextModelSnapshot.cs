@@ -267,9 +267,11 @@ namespace TitanFitnessApi.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("Capacity")
+                        .IsConcurrencyToken()
                         .HasColumnType("int");
 
                     b.Property<DateTime>("Date")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
@@ -281,6 +283,7 @@ namespace TitanFitnessApi.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("Enrolled")
+                        .IsConcurrencyToken()
                         .HasColumnType("int");
 
                     b.Property<string>("Name")
@@ -289,9 +292,11 @@ namespace TitanFitnessApi.Migrations
                         .HasColumnType("nvarchar(150)");
 
                     b.Property<TimeOnly>("StartTime")
+                        .IsConcurrencyToken()
                         .HasColumnType("time");
 
                     b.Property<string>("Status")
+                        .IsConcurrencyToken()
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
@@ -306,10 +311,16 @@ namespace TitanFitnessApi.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<string>("TrainerId")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<int>("Waitlist")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TrainerId");
 
                     b.ToTable("FitnessClasses");
                 });
@@ -580,6 +591,16 @@ namespace TitanFitnessApi.Migrations
                         .IsRequired();
 
                     b.Navigation("Member");
+                });
+
+            modelBuilder.Entity("TitanFitnessApi.Models.Classes.FitnessClass", b =>
+                {
+                    b.HasOne("TitanFitnessApi.Models.Trainers.Trainer", "Instructor")
+                        .WithMany()
+                        .HasForeignKey("TrainerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Instructor");
                 });
 
             modelBuilder.Entity("TitanFitnessApi.Models.Memberships.MembershipFreeze", b =>
