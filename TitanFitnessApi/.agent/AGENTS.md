@@ -13,5 +13,5 @@ The Angular staff portal lives in a separate repository. Use its routes, models 
 ## Commits and GitHub
 
 - Follow the [GitHub push skill](skills/github-push/SKILL.md) and [page boundaries](rules/page-scopes.md) whenever preparing, creating or publishing commits.
-- For each delivery, make exactly one clear commit per changed page. Never include changes for two pages in the same commit, even when they share a C# file.
+- Each commit must change exactly one file. Write a clear subject describing the action and its purpose. Commit related files separately, even for the same page.
 - A request to edit or review code leaves Git history and the remote untouched unless the user also requests a commit or push.
