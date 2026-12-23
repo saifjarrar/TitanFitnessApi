@@ -255,6 +255,21 @@ namespace TitanFitnessApi.Migrations
                     b.ToTable("CheckIns");
                 });
 
+            modelBuilder.Entity("TitanFitnessApi.Models.Classes.ClassBooking", b =>
+                {
+                    b.Property<string>("FitnessClassId")
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("MemberId")
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("FitnessClassId", "MemberId");
+
+                    b.HasIndex("MemberId");
+
+                    b.ToTable("ClassBookings");
+                });
+
             modelBuilder.Entity("TitanFitnessApi.Models.Classes.FitnessClass", b =>
                 {
                     b.Property<string>("Id")
@@ -591,6 +606,25 @@ namespace TitanFitnessApi.Migrations
                         .IsRequired();
 
                     b.Navigation("Member");
+                });
+
+            modelBuilder.Entity("TitanFitnessApi.Models.Classes.ClassBooking", b =>
+                {
+                    b.HasOne("TitanFitnessApi.Models.Classes.FitnessClass", "Session")
+                        .WithMany()
+                        .HasForeignKey("FitnessClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TitanFitnessApi.Models.Members.Member", "Member")
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Member");
+
+                    b.Navigation("Session");
                 });
 
             modelBuilder.Entity("TitanFitnessApi.Models.Classes.FitnessClass", b =>
