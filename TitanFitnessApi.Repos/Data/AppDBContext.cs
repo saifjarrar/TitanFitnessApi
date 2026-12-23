@@ -27,9 +27,13 @@ public class AppDBContext : IdentityDbContext
 
     public DbSet<CheckIn> CheckIns { get; set; } = null!;
 
+    public DbSet<MembershipFreeze> MembershipFreezes => Set<MembershipFreeze>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Subscription>().Property(s => s.EndDate).IsConcurrencyToken();
 
         modelBuilder.Entity<Subscription>()
             .HasOne(subscription => subscription.Member)
