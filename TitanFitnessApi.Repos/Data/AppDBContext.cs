@@ -33,6 +33,10 @@ public class AppDBContext : IdentityDbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.Entity<CheckIn>()
+            .HasIndex(visit => new { visit.MemberId, visit.Date, visit.Time })
+            .IsUnique();
+
         modelBuilder.Entity<Subscription>().Property(s => s.EndDate).IsConcurrencyToken();
 
         modelBuilder.Entity<Subscription>()
