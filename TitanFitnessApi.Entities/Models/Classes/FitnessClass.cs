@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using TitanFitnessApi.Models.Trainers;
 
 namespace TitanFitnessApi.Models.Classes;
 
@@ -19,6 +20,10 @@ public class FitnessClass
     [Required]
     [MaxLength(150)]
     public string Trainer { get; set; } = string.Empty;
+
+    [MaxLength(20)]
+    public string? TrainerId { get; set; }
+    public Trainer? Instructor { get; set; }
 
     [Required]
     [MaxLength(100)]
