@@ -29,9 +29,18 @@ public class AppDBContext : IdentityDbContext
 
     public DbSet<MembershipFreeze> MembershipFreezes => Set<MembershipFreeze>();
 
+    public DbSet<ClassBooking> ClassBookings => Set<ClassBooking>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        var bookings = modelBuilder.Entity<ClassBooking>();
+        bookings.HasKey(b => new { b.FitnessClassId, b.MemberId });
+        bookings.HasOne(b => b.Session).WithMany().HasForeignKey(b => b.FitnessClassId)
+            .OnDelete(DeleteBehavior.Restrict);
+        bookings.HasOne(b => b.Member).WithMany().HasForeignKey(b => b.MemberId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         var sessions = modelBuilder.Entity<FitnessClass>();
         sessions.HasOne(c => c.Instructor).WithMany().HasForeignKey(c => c.TrainerId)
