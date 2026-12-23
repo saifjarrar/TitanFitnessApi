@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -5,6 +6,7 @@ using TitanFitnessApi.Access;
 
 namespace TitanFitnessApi.Controllers;
 
+[Authorize(Policy = ManagerAccounts.OwnerPolicy)]
 [ApiController, Route("api/invitations"), EnableRateLimiting("access")]
 public sealed class InvitationsController(ManagerAccess access) : ControllerBase
 {
