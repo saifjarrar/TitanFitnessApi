@@ -18,14 +18,14 @@ Each commit must change exactly one file. Write a clear subject describing the a
 
 1. Stage only the intended file with `git add -- <path>` or selected hunks. Review `git diff --cached` and run `git diff --cached --check`.
 2. Run `git diff --cached --name-only --no-renames`. Stop unless it succeeds and lists exactly one intended path. A move changes two paths, so commit the addition and deletion separately. Avoid empty commits and multi-file merges.
-3. Use `type(scope): imperative action and outcome`. Identify what changed in this file and why it matters. Explain non-obvious reasons in the body. Avoid vague subjects like `update files` or repeated generic messages.
+3. Write a plain English sentence starting with an action verb. Omit type and scope prefixes, parentheses and colons. Identify what changed in this file and why it matters. Explain non-obvious reasons in the body. Avoid vague subjects like `update files` or repeated generic messages.
 4. After committing, check `git show --format=fuller HEAD` and run the single-file check below for HEAD. Stop on a mismatch. Repeat for each remaining file. Run relevant builds and tests on the complete change.
 
 ## Example subjects for separate commits
 
 ```text
-fix(check-in): reject duplicate visits before saving
-test(check-in): cover repeated visits by the same member
+Reject duplicate visits before saving
+Cover repeated visits by the same member
 ```
 
 ## Verify and publish
