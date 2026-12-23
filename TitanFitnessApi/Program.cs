@@ -62,6 +62,7 @@ builder.Services.AddScoped<PlanDetailsService>();
 builder.Services.AddScoped<TrainerDirectory>();
 builder.Services.AddScoped<TrainerDetailsService>();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<FreezeService>();
 builder.Services.AddControllers(options => options.Filters.Add<TitanFitnessApi.PortalExceptionFilter>());
 builder.Services.AddOpenApi();
 
