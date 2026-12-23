@@ -3,16 +3,13 @@ using Microsoft.AspNetCore.Identity;
 using TitanFitnessApi.Access;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using TitanFitnessApi;
 using TitanFitnessApi.Data;
 using TitanFitnessApi.Services;
 using TitanFitnessApi.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddDbContext<AppDBContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")
-    )
-);
+builder.AddPortalDatabase();
 builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 {
     options.SignIn.RequireConfirmedEmail = true;
