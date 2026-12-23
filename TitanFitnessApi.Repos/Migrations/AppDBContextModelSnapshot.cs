@@ -249,7 +249,8 @@ namespace TitanFitnessApi.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MemberId");
+                    b.HasIndex("MemberId", "Date", "Time")
+                        .IsUnique();
 
                     b.ToTable("CheckIns");
                 });
