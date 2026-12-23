@@ -1,4 +1,4 @@
 interface:
   display_name: "Titan Fitness GitHub Push"
-  short_description: "Prepare and verify one clear commit per page"
-  default_prompt: "Use $github-push to group the requested changes by page, verify each commit, and push only when authorized."
+  short_description: "Prepare and verify clear single-file commits"
+  default_prompt: "Use $github-push to verify exactly one file and a clear message per commit, and push only when authorized."
