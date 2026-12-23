@@ -1,3 +1,4 @@
+using TitanFitnessApi.Entities.Common;
 using Microsoft.AspNetCore.Mvc;
 using TitanFitnessApi.Services;
 using TitanFitnessApi.Entities.DTOs.Trainers;
@@ -8,5 +9,6 @@ namespace TitanFitnessApi.Controllers;
 public sealed class TrainersController(TrainerDirectory service) : ControllerBase
 {
     [HttpGet]
-    public Task<List<TrainerItem>> List(CancellationToken token) => service.ListAsync(token);
+    public Task<PagedResult<TrainerItem>> List([FromQuery] DirectoryQuery query, CancellationToken token) =>
+        service.ListAsync(query, token);
 }
