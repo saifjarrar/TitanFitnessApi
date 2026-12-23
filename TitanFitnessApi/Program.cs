@@ -67,6 +67,8 @@ builder.Services.AddScoped<MemberDirectory>();
 builder.Services.AddScoped<MemberProfileService>();
 builder.Services.AddScoped<CheckInService>();
 builder.Services.AddScoped<ClassSchedule>();
+builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<WorkspaceService>();
 builder.Services.AddScoped<ClassDetailsService>();
 builder.Services.AddScoped<BookingService>();
 builder.Services.AddControllers(options => options.Filters.Add<TitanFitnessApi.PortalExceptionFilter>());
