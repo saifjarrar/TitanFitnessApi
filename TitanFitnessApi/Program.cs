@@ -66,6 +66,7 @@ builder.Services.AddScoped<FreezeService>();
 builder.Services.AddScoped<MemberDirectory>();
 builder.Services.AddScoped<MemberProfileService>();
 builder.Services.AddScoped<CheckInService>();
+builder.Services.AddScoped<ClassSchedule>();
 builder.Services.AddControllers(options => options.Filters.Add<TitanFitnessApi.PortalExceptionFilter>());
 builder.Services.AddOpenApi();
 
