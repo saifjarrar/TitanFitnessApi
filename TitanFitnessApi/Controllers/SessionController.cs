@@ -1,3 +1,4 @@
+using TitanFitnessApi.Access;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -9,25 +10,34 @@ namespace TitanFitnessApi.Controllers;
 [ApiController, Route("api/session")]
 public sealed class SessionController(
     UserManager<IdentityUser> users,
-    SignInManager<IdentityUser> signIn) : ControllerBase
+    SignInManager<IdentityUser> signIn, IConfiguration config) : ControllerBase
 {
     public sealed record Credentials([Required, EmailAddress, MaxLength(150)] string Email,
         [Required, MaxLength(128)] string Password);
 
     [AllowAnonymous, HttpGet]
     public IActionResult Current() =>
-        Ok(new { email = User.HasClaim("portal", "manager") ? User.Identity?.Name : null });
+        Profile(User.HasClaim("portal", "manager") && !User.HasClaim(c => c.Type == ManagerAccounts.DisabledClaim)
+            ? User.Identity?.Name : null);
+
+    private OkObjectResult Profile(string? email) => Ok(new
+    {
+        email,
+        isOwner = ManagerAccounts.IsOwner(config, email)
+    });
 
     [AllowAnonymous, HttpPost("login"), EnableRateLimiting("access")]
     public async Task<IActionResult> Login(Credentials input)
     {
         var manager = await users.FindByNameAsync(input.Email.Trim());
-        if (manager is null || !manager.EmailConfirmed ||
-            !(await users.GetClaimsAsync(manager)).Any(c => c.Type == "portal" && c.Value == "manager"))
+        if (manager is null || !manager.EmailConfirmed) return Unauthorized();
+        var claims = await users.GetClaimsAsync(manager);
+        if (claims.Any(c => c.Type == ManagerAccounts.DisabledClaim) ||
+            !claims.Any(c => c.Type == "portal" && c.Value == "manager"))
             return Unauthorized();
         var result = await signIn.PasswordSignInAsync(manager, input.Password, false, lockoutOnFailure: true);
         if (!result.Succeeded) return Unauthorized();
-        return Ok(new { email = manager.UserName });
+        return Profile(manager.UserName);
     }
 
     [HttpPost("logout")]
