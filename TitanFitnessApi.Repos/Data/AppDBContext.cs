@@ -15,6 +15,8 @@ public class AppDBContext : IdentityDbContext
     {
     }
 
+    protected AppDBContext(DbContextOptions options) : base(options) { }
+
     public DbSet<Member> Members { get; set; } = null!;
 
     public DbSet<Plan> Plans { get; set; } = null!;
