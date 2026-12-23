@@ -19,8 +19,37 @@ internal sealed record Membership(Member Member, Subscription? PlanPeriod, Membe
         return MemberStatus.Active;
     }
 
-    public static IQueryable<Membership> Query(AppDBContext db, DateOnly day, string? id = null) =>
-        from member in db.Members.Where(m => id == null || m.Id == id)
+    // Keep the status expression translatable so filtering happens before pagination.
+    public static IQueryable<MemberState> States(AppDBContext db, DateOnly day)
+    {
+        var start = day.ToDateTime(TimeOnly.MinValue);
+        return from member in db.Members.AsNoTracking()
+               from period in db.Subscriptions.Where(p => p.MemberId == member.Id)
+                   .OrderByDescending(p => p.EndDate).ThenByDescending(p => p.Id).Take(1).DefaultIfEmpty()
+               select new MemberState
+               {
+                   Member = member,
+                   EndDate = period == null ? null : period.EndDate,
+                   Status = member.Status == MemberStatus.Expired || period == null || period.EndDate < start
+                       ? MemberStatus.Expired
+                       : member.Status == MemberStatus.Frozen || db.MembershipFreezes.Any(f =>
+                           f.SubscriptionId == period.Id && f.StartDate <= day && f.StartDate.AddDays(f.Days) > day)
+                           ? MemberStatus.Frozen : MemberStatus.Active
+               };
+    }
+
+    internal sealed class MemberState
+    {
+        public required Member Member { get; init; }
+        public DateTime? EndDate { get; init; }
+        public MemberStatus Status { get; init; }
+    }
+
+    public static IQueryable<Membership> Query(
+        AppDBContext db, DateOnly day, string? id = null, List<string>? ids = null) =>
+        from member in (ids is null
+            ? db.Members.Where(m => id == null || m.Id == id)
+            : db.Members.Where(m => ids.Contains(m.Id)))
         from period in db.Subscriptions.Include(s => s.Plan)
             .Where(s => s.MemberId == member.Id)
             .OrderByDescending(s => s.EndDate).ThenByDescending(s => s.Id).Take(1).DefaultIfEmpty()
