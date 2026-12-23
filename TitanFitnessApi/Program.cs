@@ -54,8 +54,14 @@ builder.Services.ConfigureApplicationCookie(options =>
         return Task.CompletedTask;
     };
 });
-builder.Services.AddAuthorization(options => options.AddPolicy("Staff", policy =>
-    policy.RequireAuthenticatedUser().RequireClaim("portal", "manager")));
+builder.Services.AddScoped<ManagerAccounts>();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Staff", policy => policy.RequireAuthenticatedUser().RequireClaim("portal", "manager")
+        .RequireAssertion(ctx => !ctx.User.HasClaim(c => c.Type == ManagerAccounts.DisabledClaim)));
+    options.AddPolicy(ManagerAccounts.OwnerPolicy, policy => policy.RequireAuthenticatedUser()
+        .RequireAssertion(ctx => ManagerAccounts.IsOwner(builder.Configuration, ctx.User.Identity?.Name)));
+});
 builder.Services.AddProblemDetails();
 builder.Services.AddScoped<IPlanService, PlanService>();
 builder.Services.AddScoped<PlanDetailsService>();
