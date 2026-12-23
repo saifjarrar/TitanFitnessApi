@@ -12,14 +12,19 @@ public sealed class ManagerAccess(
     AppDBContext db, UserManager<IdentityUser> users, IPasswordHasher<IdentityUser> hasher,
     IVerificationMail mail, IConfiguration config, TimeProvider clock)
 {
-    private const string Provider = "TitanFitness";
-    private const string Key = "ManagerVerification";
+    internal const string Provider = "TitanFitness";
+    internal const string Key = "ManagerVerification";
     private sealed record Challenge(string Hash, DateTimeOffset Sent, int Attempts, bool Activation);
 
     public async Task RequestAsync(string email, bool invitation, CancellationToken token)
     {
         email = email.Trim();
         var user = await users.FindByEmailAsync(email);
+        if (user is not null && await IsDisabledAsync(user))
+        {
+            if (invitation) throw new PortalException("Enable the account before sending an invitation.");
+            return;
+        }
         if (user is null)
         {
             var first = string.Equals(email, config["Portal:InitialManagerEmail"], StringComparison.OrdinalIgnoreCase)
@@ -70,6 +75,7 @@ public sealed class ManagerAccess(
     public async Task ConfirmAsync(string email, string code, string password, CancellationToken token)
     {
         var user = await users.FindByEmailAsync(email.Trim()) ?? throw InvalidCode();
+        if (await IsDisabledAsync(user)) throw InvalidCode();
         var challenge = await ReadAsync(user);
         if (challenge is null || challenge.Attempts >= 5 || challenge.Sent.AddMinutes(10) <= clock.GetUtcNow()
             || challenge.Activation == user.EmailConfirmed)
@@ -97,6 +103,9 @@ public sealed class ManagerAccess(
         }
         await transaction.CommitAsync(token);
     }
+
+    private async Task<bool> IsDisabledAsync(IdentityUser user) =>
+        (await users.GetClaimsAsync(user)).Any(c => c.Type == ManagerAccounts.DisabledClaim);
 
     private async Task<Challenge?> ReadAsync(IdentityUser user)
     {
