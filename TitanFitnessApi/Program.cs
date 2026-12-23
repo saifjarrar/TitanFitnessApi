@@ -58,6 +58,7 @@ builder.Services.AddAuthorization(options => options.AddPolicy("Staff", policy =
     policy.RequireAuthenticatedUser().RequireClaim("portal", "manager")));
 builder.Services.AddProblemDetails();
 builder.Services.AddScoped<IPlanService, PlanService>();
+builder.Services.AddScoped<PlanDetailsService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddControllers(options => options.Filters.Add<TitanFitnessApi.PortalExceptionFilter>());
 builder.Services.AddOpenApi();
