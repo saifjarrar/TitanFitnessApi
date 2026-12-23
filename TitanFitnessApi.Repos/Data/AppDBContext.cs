@@ -33,6 +33,15 @@ public class AppDBContext : IdentityDbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        var sessions = modelBuilder.Entity<FitnessClass>();
+        sessions.HasOne(c => c.Instructor).WithMany().HasForeignKey(c => c.TrainerId)
+            .OnDelete(DeleteBehavior.Restrict);
+        sessions.Property(c => c.Enrolled).IsConcurrencyToken();
+        sessions.Property(c => c.Capacity).IsConcurrencyToken();
+        sessions.Property(c => c.Date).IsConcurrencyToken();
+        sessions.Property(c => c.StartTime).IsConcurrencyToken();
+        sessions.Property(c => c.Status).IsConcurrencyToken();
+
         modelBuilder.Entity<CheckIn>()
             .HasIndex(visit => new { visit.MemberId, visit.Date, visit.Time })
             .IsUnique();
