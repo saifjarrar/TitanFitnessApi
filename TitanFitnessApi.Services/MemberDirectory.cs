@@ -1,3 +1,4 @@
+using TitanFitnessApi.Entities.Common;
 using Microsoft.EntityFrameworkCore;
 using TitanFitnessApi.Data;
 using TitanFitnessApi.Entities.DTOs.Members;
@@ -10,12 +11,46 @@ public sealed class MemberDirectory(AppDBContext db, TimeProvider clock)
 {
     private DateOnly Today => DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
 
-    public async Task<List<MemberItem>> ListAsync(CancellationToken token)
+    public async Task<PagedResult<MemberItem>> ListAsync(DirectoryQuery query, CancellationToken token)
     {
         var day = Today;
-        var memberships = await Membership.Query(db, day).AsNoTracking().ToListAsync(token);
-        return memberships.OrderBy(m => m.Member.Name).ThenBy(m => m.Member.Id)
-            .Select(m => ToItem(m, day)).ToList();
+        var states = Membership.States(db, day);
+        if (query.Search?.Trim() is { Length: > 0 } term)
+            states = states.Where(m => m.Member.Name.Contains(term) || m.Member.Id.Contains(term)
+                || m.Member.Email.Contains(term));
+        if (!string.IsNullOrEmpty(query.Branch))
+            states = states.Where(m => m.Member.Branch == query.Branch);
+        if (!string.IsNullOrEmpty(query.Status))
+        {
+            if (!Enum.TryParse<MemberStatus>(query.Status, out var status) || !Enum.IsDefined(status))
+                throw new PortalException("Select a valid member status.");
+            states = states.Where(m => m.Status == status);
+        }
+
+        var total = await states.CountAsync(token);
+        var ids = await states.OrderBy(m => m.Member.Name).ThenBy(m => m.Member.Id)
+            .Skip(query.Offset).Take(query.PageSize).Select(m => m.Member.Id).ToListAsync(token);
+        if (ids.Count == 0) return new([], total);
+
+        var records = await Membership.Query(db, day, ids: ids).AsNoTracking().ToListAsync(token);
+        var visits = await db.Members.Where(m => ids.Contains(m.Id))
+            .Select(m => new
+            {
+                m.Id,
+                Last = db.CheckIns.Where(v => v.MemberId == m.Id)
+                    .OrderByDescending(v => v.Date).ThenByDescending(v => v.Time)
+                    .Select(v => new { v.Date, v.Time }).FirstOrDefault()
+            }).ToDictionaryAsync(m => m.Id, m => m.Last, token);
+        var items = records.OrderBy(m => ids.IndexOf(m.Member.Id)).Select(m =>
+        {
+            var visit = visits.GetValueOrDefault(m.Member.Id);
+            return ToItem(m, day) with
+            {
+                LastVisitDate = visit is null ? null : DateOnly.FromDateTime(visit.Date),
+                LastVisitTime = visit?.Time
+            };
+        }).ToList();
+        return new(items, total);
     }
 
     public async Task<MemberItem> RegisterAsync(Registration input, CancellationToken token)
