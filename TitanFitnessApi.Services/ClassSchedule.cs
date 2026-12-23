@@ -8,11 +8,33 @@ namespace TitanFitnessApi.Services;
 
 public sealed class ClassSchedule(AppDBContext db, TimeProvider clock)
 {
-    public async Task<List<ClassItem>> ListAsync(CancellationToken token)
+    public sealed record SchedulePage(List<ClassItem> Items, int Total, int Bookings, int Capacity,
+        List<string> Branches);
+
+    public async Task<SchedulePage> ListAsync(string? branch, DateOnly? date, int page,
+        int pageSize, bool booking, CancellationToken token)
     {
-        var sessions = await db.FitnessClasses.AsNoTracking().Include(s => s.Instructor)
-            .OrderBy(s => s.Date).ThenBy(s => s.StartTime).ToListAsync(token);
-        return sessions.Select(ToItem).ToList();
+        var sessions = db.FitnessClasses.AsNoTracking();
+        var branches = await sessions.Select(x => x.Branch).Distinct().OrderBy(x => x).ToListAsync(token);
+        if (!string.IsNullOrEmpty(branch)) sessions = sessions.Where(x => x.Branch == branch);
+        if (date.HasValue)
+        {
+            var start = date.Value.ToDateTime(TimeOnly.MinValue);
+            sessions = sessions.Where(x => x.Date >= start && x.Date < start.AddDays(1));
+        }
+        var totals = await sessions.GroupBy(x => 1)
+            .Select(g => new { Count = g.Count(), Bookings = g.Sum(x => x.Enrolled), Capacity = g.Sum(x => x.Capacity) })
+            .SingleOrDefaultAsync(token);
+        var now = clock.GetLocalNow().DateTime;
+        var today = now.Date;
+        var time = TimeOnly.FromDateTime(now);
+        var rows = await sessions.Include(x => x.Instructor)
+            .OrderByDescending(x => booking && (x.Date > today || x.Date == today && x.StartTime > time)
+                && x.Enrolled < x.Capacity && x.Status != FitnessClassStatus.Cancelled && x.Status != FitnessClassStatus.Completed)
+            .ThenBy(x => x.Date).ThenBy(x => x.StartTime).ThenBy(x => x.Id)
+            .Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(token);
+        return new(rows.Select(ToItem).ToList(), totals?.Count ?? 0, totals?.Bookings ?? 0,
+            totals?.Capacity ?? 0, branches);
     }
 
     internal async Task<FitnessClass> FindAsync(string id, CancellationToken token) =>
