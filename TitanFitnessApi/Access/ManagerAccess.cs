@@ -47,6 +47,11 @@ public sealed class ManagerAccess(
         else if (await users.HasPasswordAsync(user) ||
             !(await users.GetClaimsAsync(user)).Any(c => c.Type == "invitation" && c.Value == "manager"))
         {
+            if (invitation)
+            {
+                throw new PortalException("This account is not eligible for a manager invitation. Check its status.");
+            }
+
             return;
         }
 
