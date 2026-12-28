@@ -21,17 +21,23 @@ Postgres migrations create the titan_fitness schema. Existing SQL Server records
 
 ## Verification email on Render
 
-Production sends activation and password codes through the Resend HTTPS API. Set these variables on the API web service only.
+Production sends activation and password codes through the Gmail HTTPS API. Set these variables on the API web service only.
 
 | Variable | Value |
 | --- | --- |
-| RESEND_API_KEY | Create a [sending access key](https://resend.com/api-keys) and store it as a Render secret. |
-| RESEND_FROM | Use a plain sender address on a [verified domain](https://resend.com/domains). The API adds the Titan Fitness display name. |
-| Portal__InitialManagerEmail | Set the first owner's email address. |
+| Gmail__ClientId | Google OAuth web client ID |
+| Gmail__ClientSecret | Secret from the same web client |
+| Gmail__RefreshToken | Offline refresh token authorized by the sender |
+| Gmail__SenderEmail | Plain Gmail address of the account that granted access |
+| Portal__InitialManagerEmail | First owner's email address |
 
-For a single-recipient test, use onboarding@resend.dev and send only to the address associated with the Resend account. Verify a domain before inviting other managers. Check the delivery status in Resend after requesting a code. A successful API request alone does not confirm inbox delivery.
+1. Enable [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com) and configure Google Auth Platform with the https://www.googleapis.com/auth/gmail.send scope only.
+2. For an external app, publish to production before authorization. Tokens issued in Testing expire after seven days for this scope.
+3. Create a Web application OAuth client with https://developers.google.com/oauthplayground as its authorized redirect URI.
+4. In [OAuth Playground](https://developers.google.com/oauthplayground), select offline access and use your own client credentials. Authorize the send scope as the sender and exchange the authorization code. Store the refresh token, never the short-lived access token. Keep credentials out of source control and frontend settings.
+5. Save and deploy the backend. Request a code for an eligible manager and check the inbox. If Google revokes access, authorize again and replace the refresh token.
 
-Production ignores SMTP settings. In Development, configure both Resend variables to test HTTPS or omit RESEND_API_KEY to keep using local SMTP.
+Production ignores SMTP settings. Development uses local SMTP only when the Gmail section is absent.
 
 ## Local SQL Server and email setup
 
