@@ -23,7 +23,8 @@ public sealed class CheckInService(AppDBContext db, TimeProvider clock)
 
     public async Task<Visit> CreateAsync(VisitInput input, CancellationToken token)
     {
-        var now = clock.GetLocalNow().DateTime;
+        var ammanTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
+        var now = TimeZoneInfo.ConvertTime(clock.GetUtcNow(), ammanTimeZone).DateTime;
         var today = DateOnly.FromDateTime(now);
         var time = TimeOnly.ParseExact(input.Time, "HH:mm", CultureInfo.InvariantCulture);
         if (input.Date.ToDateTime(time) > now)
