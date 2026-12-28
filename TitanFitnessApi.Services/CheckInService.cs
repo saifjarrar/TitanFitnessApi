@@ -14,9 +14,11 @@ public sealed class CheckInService(AppDBContext db, TimeProvider clock)
         var visits = db.CheckIns.AsNoTracking();
         if (!string.IsNullOrEmpty(memberId))
             visits = visits.Where(v => v.MemberId == memberId);
-        return await visits.OrderByDescending(v => v.Date).ThenByDescending(v => v.Time)
+        var rows = await visits.OrderByDescending(v => v.Date).ThenByDescending(v => v.Time)
             .ThenByDescending(v => v.Id).Skip((page - 1) * pageSize).Take(pageSize)
-            .Select(v => ToVisit(v, v.Member.Name)).ToListAsync(token);
+            .Select(v => new { Visit = v, MemberName = v.Member.Name })
+            .ToListAsync(token);
+        return rows.Select(row => ToVisit(row.Visit, row.MemberName)).ToList();
     }
 
     public async Task<Visit> CreateAsync(VisitInput input, CancellationToken token)
