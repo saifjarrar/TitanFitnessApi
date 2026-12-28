@@ -31,7 +31,16 @@ builder.Services.AddRateLimiter(options =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
 });
 builder.Services.AddScoped<ManagerAccess>();
-builder.Services.AddScoped<IVerificationMail, VerificationMail>();
+if (builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(builder.Configuration["RESEND_API_KEY"]))
+{
+    builder.Services.AddScoped<IVerificationMail, VerificationMail>();
+}
+else
+{
+    builder.Services.AddHttpClient<IVerificationMail, ResendVerificationMail>(client =>
+        client.Timeout = TimeSpan.FromSeconds(10))
+        .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+}
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
