@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\TitanFitnessApi\TitanFitnessApi.csproj" />
     <ProjectReference Include="..\TitanFitnessApi.Entities\TitanFitnessApi.Entities.csproj" />
     <ProjectReference Include="..\TitanFitnessApi.Repos\TitanFitnessApi.Repos.csproj" />
     <ProjectReference Include="..\TitanFitnessApi.Services\TitanFitnessApi.Services.csproj" />
