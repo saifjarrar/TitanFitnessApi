@@ -14,7 +14,9 @@ public sealed class CheckInTests
         await using var db = new AppDBContext(new DbContextOptionsBuilder<AppDBContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
         var visits = new CheckInService(db, TimeProvider.System);
-        var input = new VisitInput("m", DateOnly.FromDateTime(DateTime.Today.AddDays(1)),
+        var ammanTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
+        var tomorrowInAmman = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, ammanTimeZone).DateTime.AddDays(1);
+        var input = new VisitInput("m", DateOnly.FromDateTime(tomorrowInAmman),
             "12:00", "Downtown Branch", "");
         var error = await Assert.ThrowsAsync<PortalException>(() => visits.CreateAsync(input, default));
         Assert.Contains("future", error.Message);
