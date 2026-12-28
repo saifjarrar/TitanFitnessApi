@@ -23,9 +23,9 @@ public sealed class TrainerDirectory(AppDBContext db)
         }
 
         var total = await trainers.CountAsync(token);
-        var items = await trainers.OrderBy(t => t.Name).ThenBy(t => t.Id)
-            .Skip(query.Offset).Take(query.PageSize).Select(t => ToItem(t)).ToListAsync(token);
-        return new(items, total);
+        var rows = await trainers.OrderBy(t => t.Name).ThenBy(t => t.Id)
+            .Skip(query.Offset).Take(query.PageSize).ToListAsync(token);
+        return new(rows.Select(ToItem).ToList(), total);
     }
 
     internal static TrainerItem ToItem(Trainer trainer) => new(trainer.Id, trainer.Name,
