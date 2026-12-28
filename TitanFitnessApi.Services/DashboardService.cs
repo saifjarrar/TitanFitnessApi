@@ -8,7 +8,7 @@ using TitanFitnessApi.Models.Members;
 
 namespace TitanFitnessApi.Services;
 
-public sealed class DashboardService(AppDBContext db, TimeProvider clock, ClassSchedule classes, CheckInService visits)
+public sealed class DashboardService(AppDBContext db, TimeProvider clock, ClassSchedule classes)
 {
     public sealed record Attendance(DateOnly Date, int Count, int Prior);
     public sealed record RecentVisit(Visit Visit, string? PlanName);
@@ -62,13 +62,27 @@ public sealed class DashboardService(AppDBContext db, TimeProvider clock, ClassS
     public async Task<PagedResult<RecentVisit>> RecentAsync(int page, CancellationToken token)
     {
         var total = await db.CheckIns.CountAsync(token);
-        var latest = await visits.ListAsync(null, page, 10, token);
-        var ids = latest.Select(v => v.MemberId).Distinct().ToList();
-        var plans = await db.Members.Where(m => ids.Contains(m.Id))
-            .Select(m => new { m.Id, Name = db.Subscriptions.Where(p => p.MemberId == m.Id)
-                .OrderByDescending(p => p.EndDate).ThenByDescending(p => p.Id).Select(p => p.Plan.Name).FirstOrDefault() })
-            .ToDictionaryAsync(m => m.Id, m => m.Name, token);
-        var items = latest.Select(v => new RecentVisit(v, plans.GetValueOrDefault(v.MemberId))).ToList();
+        var rows = await db.CheckIns.AsNoTracking()
+            .OrderByDescending(v => v.Date).ThenByDescending(v => v.Time).ThenByDescending(v => v.Id)
+            .Skip((page - 1) * 10).Take(10)
+            .Select(v => new
+            {
+                v.Id,
+                v.MemberId,
+                MemberName = v.Member.Name,
+                v.Date,
+                v.Time,
+                v.Branch,
+                v.Notes,
+                PlanName = db.Subscriptions.Where(p => p.MemberId == v.MemberId)
+                    .OrderByDescending(p => p.EndDate).ThenByDescending(p => p.Id)
+                    .Select(p => p.Plan.Name).FirstOrDefault()
+            })
+            .ToListAsync(token);
+        var items = rows.Select(v => new RecentVisit(
+            new Visit(v.Id, v.MemberId, v.MemberName, DateOnly.FromDateTime(v.Date),
+                v.Time.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture), v.Branch, v.Notes),
+            v.PlanName)).ToList();
         return new(items, total);
     }
 }
