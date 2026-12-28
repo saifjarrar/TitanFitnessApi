@@ -21,16 +21,20 @@ public sealed class DashboardService(AppDBContext db, TimeProvider clock, ClassS
         if (days is not (7 or 14 or 30)) throw new PortalException("Choose 7, 14 or 30 days.");
         var start = clock.GetLocalNow().Date;
         var today = DateOnly.FromDateTime(start);
-        var states = Membership.States(db, today);
-        var stateCounts = await states.GroupBy(m => m.Status)
-            .Select(g => new { Status = g.Key, Count = g.Count() })
-            .ToDictionaryAsync(x => x.Status, x => x.Count, token);
-        var total = stateCounts.Values.Sum();
-        var active = stateCounts.GetValueOrDefault(MemberStatus.Active);
-        var frozen = stateCounts.GetValueOrDefault(MemberStatus.Frozen);
-        var expired = stateCounts.GetValueOrDefault(MemberStatus.Expired);
-        var expiring = await states.CountAsync(m => m.Status != MemberStatus.Expired &&
-            m.EndDate < start.AddDays(7), token);
+        var membershipSummary = await Membership.States(db, today).GroupBy(_ => 1)
+            .Select(g => new
+            {
+                Total = g.Count(),
+                Active = g.Count(m => m.Status == MemberStatus.Active),
+                Frozen = g.Count(m => m.Status == MemberStatus.Frozen),
+                Expired = g.Count(m => m.Status == MemberStatus.Expired),
+                Expiring = g.Count(m => m.Status != MemberStatus.Expired && m.EndDate < start.AddDays(7))
+            }).SingleOrDefaultAsync(token);
+        var total = membershipSummary?.Total ?? 0;
+        var active = membershipSummary?.Active ?? 0;
+        var frozen = membershipSummary?.Frozen ?? 0;
+        var expired = membershipSummary?.Expired ?? 0;
+        var expiring = membershipSummary?.Expiring ?? 0;
 
         var counts = await db.CheckIns.Where(v => v.Date >= start.AddDays(1 - 2 * days) && v.Date < start.AddDays(1))
             .GroupBy(v => v.Date.Date).Select(g => new { Day = g.Key, Count = g.Count() })
