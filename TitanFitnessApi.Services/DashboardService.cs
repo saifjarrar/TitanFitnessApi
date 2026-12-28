@@ -22,9 +22,13 @@ public sealed class DashboardService(AppDBContext db, TimeProvider clock, ClassS
         var start = clock.GetLocalNow().Date;
         var today = DateOnly.FromDateTime(start);
         var states = Membership.States(db, today);
-        var total = await db.Members.CountAsync(token);
-        var active = await states.CountAsync(m => m.Status == MemberStatus.Active, token);
-        var frozen = await states.CountAsync(m => m.Status == MemberStatus.Frozen, token);
+        var stateCounts = await states.GroupBy(m => m.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Status, x => x.Count, token);
+        var total = stateCounts.Values.Sum();
+        var active = stateCounts.GetValueOrDefault(MemberStatus.Active);
+        var frozen = stateCounts.GetValueOrDefault(MemberStatus.Frozen);
+        var expired = stateCounts.GetValueOrDefault(MemberStatus.Expired);
         var expiring = await states.CountAsync(m => m.Status != MemberStatus.Expired &&
             m.EndDate < start.AddDays(7), token);
 
@@ -45,7 +49,7 @@ public sealed class DashboardService(AppDBContext db, TimeProvider clock, ClassS
         var rows = await sessions.AsNoTracking().Include(x => x.Instructor)
             .OrderBy(x => x.StartTime).ThenBy(x => x.Id).Take(4).ToListAsync(token);
 
-        return new(today, total, active, frozen, total - active - frozen, expiring, counts.GetValueOrDefault(start),
+        return new(today, total, active, frozen, expired, expiring, counts.GetValueOrDefault(start),
             summary?.Count ?? 0, booked, capacity - booked, capacity == 0 ? null : (int)Math.Round(100d * booked / capacity),
             rows.Select(classes.ToItem).ToList(), attendance,
             await RecentAsync(1, token));
