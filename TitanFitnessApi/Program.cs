@@ -31,14 +31,13 @@ builder.Services.AddRateLimiter(options =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
 });
 builder.Services.AddScoped<ManagerAccess>();
-if (builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(builder.Configuration["RESEND_API_KEY"]))
+if (builder.Environment.IsDevelopment() && !builder.Configuration.GetSection("Gmail").Exists())
 {
     builder.Services.AddScoped<IVerificationMail, VerificationMail>();
 }
 else
 {
-    builder.Services.AddHttpClient<IVerificationMail, ResendVerificationMail>(client =>
-        client.Timeout = TimeSpan.FromSeconds(10))
+    builder.Services.AddHttpClient<IVerificationMail, GmailVerificationMail>()
         .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 }
 
