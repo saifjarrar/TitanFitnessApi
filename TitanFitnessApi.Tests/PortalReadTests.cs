@@ -49,7 +49,7 @@ public sealed class PortalReadTests
             var visited = await directory.ListAsync(new DirectoryQuery { Search = id }, default);
             Assert.Equal(today, Assert.Single(visited.Items).LastVisitDate);
             Assert.Empty(await visits.ListAsync(id, 2, 1, default));
-            var dashboard = new DashboardService(db, clock, classes, visits);
+            var dashboard = new DashboardService(db, clock, classes);
             var data = await dashboard.GetAsync(30, default);
             Assert.Equal(3, data.Active);
             Assert.Equal(30, data.Attendance.Count);
