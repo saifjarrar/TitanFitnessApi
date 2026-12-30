@@ -27,13 +27,15 @@ public sealed class VerificationMail(IConfiguration config, IWebHostEnvironment 
             UseDefaultCredentials = false
         };
         if (!local) smtp.Credentials = new NetworkCredential(user, password);
+        var content = VerificationMessage.Create(code, activation);
         using var message = new MailMessage
         {
             From = new MailAddress(from, "Titan Fitness"),
-            Subject = VerificationMessage.Subject,
-            IsBodyHtml = true,
-            Body = VerificationMessage.Render(code, activation)
+            Subject = content.Subject,
+            Body = content.Text
         };
+        message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(
+            content.Html, System.Text.Encoding.UTF8, "text/html"));
         message.To.Add(recipient);
         try
         {
