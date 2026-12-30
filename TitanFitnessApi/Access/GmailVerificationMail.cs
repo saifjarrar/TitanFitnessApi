@@ -98,18 +98,32 @@ public sealed class GmailVerificationMail(
 
     private static string EncodeMessage(string sender, string recipient, string code, bool activation)
     {
-        var html = VerificationMessage.Render(code, activation);
-        var body = Convert.ToBase64String(Encoding.UTF8.GetBytes(html), Base64FormattingOptions.InsertLineBreaks);
+        var content = VerificationMessage.Create(code, activation);
+        var boundary = $"titan_{Guid.NewGuid():N}";
+        var domain = new MailAddress(sender).Host;
         var message = string.Join("\r\n",
+            FormattableString.Invariant($"Date: {DateTimeOffset.UtcNow:ddd, dd MMM yyyy HH:mm:ss} +0000"),
+            $"Message-ID: <{Guid.NewGuid():N}@{domain}>",
             $"From: Titan Fitness <{sender}>",
             $"To: <{recipient}>",
-            $"Subject: {VerificationMessage.Subject}",
+            $"Subject: {content.Subject}",
             "MIME-Version: 1.0",
-            "Content-Type: text/html; charset=utf-8",
-            "Content-Transfer-Encoding: base64",
+            $"Content-Type: multipart/alternative; boundary=\"{boundary}\"",
             "",
-            body);
+            $"--{boundary}",
+            EncodePart("text/plain", content.Text),
+            $"--{boundary}",
+            EncodePart("text/html", content.Html),
+            $"--{boundary}--",
+            "");
         return Base64Url.EncodeToString(Encoding.UTF8.GetBytes(message));
+    }
+
+    private static string EncodePart(string mediaType, string content)
+    {
+        var bytes = Encoding.UTF8.GetBytes(content.ReplaceLineEndings("\r\n"));
+        var encoded = Convert.ToBase64String(bytes, Base64FormattingOptions.InsertLineBreaks);
+        return $"Content-Type: {mediaType}; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n{encoded}";
     }
 
     private static bool IsPlainAddress(string address) =>
