@@ -41,17 +41,33 @@ public sealed class GmailVerificationMailTests
             var raw = body.RootElement.GetProperty("raw").GetString()!;
             Assert.Matches("^[A-Za-z0-9_-]+$", raw);
             var message = Encoding.UTF8.GetString(Base64Url.DecodeFromChars(raw));
-            var parts = message.Split("\r\n\r\n");
-            Assert.Equal(2, parts.Length);
-            Assert.Contains($"From: Titan Fitness <{Sender}>", parts[0]);
-            Assert.Contains($"To: <{Recipient}>", parts[0]);
-            Assert.Contains("Subject: Titan Fitness | Verification code", parts[0]);
-            Assert.DoesNotContain(TestCode, parts[0]);
+            var sections = message.Split("\r\n\r\n", 2);
+            var headers = sections[0];
+            Assert.Contains($"From: Titan Fitness <{Sender}>", headers);
+            Assert.Contains($"To: <{Recipient}>", headers);
+            Assert.Contains(activation ? "Subject: Titan Fitness manager invitation" :
+                "Subject: Titan Fitness password reset", headers);
+            Assert.StartsWith("Date: ", headers);
+            Assert.Matches(@"Message-ID: <[a-f0-9]{32}@example\.invalid>", headers);
+            Assert.DoesNotContain(TestCode, headers.Split("Subject:")[1].Split("\r\n")[0]);
             Assert.DoesNotContain("test-secret", message);
-            var html = Encoding.UTF8.GetString(Convert.FromBase64String(parts[1]));
-            Assert.Contains(purpose, html);
-            Assert.Contains(TestCode, html);
-            Assert.Contains("10 minutes", html);
+            const string marker = "multipart/alternative; boundary=\"";
+            Assert.Contains(marker, headers);
+            var boundary = headers.Split(marker)[1].TrimEnd('"');
+            var parts = sections[1].Split("--" + boundary);
+            Assert.Equal(4, parts.Length);
+            Assert.Equal("--\r\n", parts[3]);
+            Assert.Contains("text/plain", parts[1]);
+            Assert.Contains("text/html", parts[2]);
+            foreach (var part in parts[1..3])
+            {
+                var encoded = part.Split("\r\n\r\n", 2)[1];
+                var content = Encoding.UTF8.GetString(Convert.FromBase64String(encoded));
+                Assert.Contains(purpose, content);
+                Assert.Contains(TestCode, content);
+                Assert.Contains("10 minutes", content);
+                Assert.Contains(activation ? "invited" : "reset", content);
+            }
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(new { id = "sent" }) };
         }));
 
